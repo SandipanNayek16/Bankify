@@ -1,7 +1,7 @@
 "use client";
 
 import { memo, useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   Activity, ArrowDownLeft, ArrowLeftRight, ArrowUpRight, Building2,
   Check, ChevronDown, CircleHelp, CreditCard, Download, Home, IndianRupee, LoaderCircle,
@@ -32,11 +32,6 @@ const NAV = [
   { title: "Calculators", route: "/calculators", icon: LayoutGrid },
   { title: "Settings", route: "/settings", icon: Settings },
 ];
-type ApplicationPage = "dashboard" | "accounts" | "transactions" | "payments" | "budgets" | "calculators" | "settings";
-const PAGE_PATH: Record<ApplicationPage, string> = {
-  dashboard: "/", accounts: "/my-banks", transactions: "/transaction-history", payments: "/payment-transfer",
-  budgets: "/budgets", calculators: "/calculators", settings: "/settings",
-};
 const money = (rupees: string) => {
   const value = rupees.trim();
   if (!/^\d{1,8}(?:\.\d{1,2})?$/.test(value)) return null;
@@ -81,11 +76,12 @@ async function getSessionIntentKey(scope: string, intent: Record<string, unknown
   return { key, storageKey };
 }
 
-export default function IndianBankify({ page }: { page: ApplicationPage }) {
-  const pathname = PAGE_PATH[page];
+export default function IndianBankify() {
+  const pathname = usePathname();
   const router = useRouter();
   const [data, setData] = useState<DemoState>(() => createDemoState());
   const [ready, setReady] = useState(false);
+  const hasRevealedWorkspace = useRef(false);
   const [workspaceError, setWorkspaceError] = useState("");
   const [dataKey, setDataKey] = useState<string | null>(null);
   const [sessionUser, setSessionUser] = useState<{ id: string; email: string; name: string } | null>(null);
@@ -173,12 +169,13 @@ export default function IndianBankify({ page }: { page: ApplicationPage }) {
   }, [toast]);
 
   useEffect(() => {
-    if (!ready || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!ready || hasRevealedWorkspace.current || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const scrollRoot = document.querySelector<HTMLElement>(".page-scroll");
     const targets = Array.from(document.querySelectorAll<HTMLElement>(
       ".page-wrap .panel, .page-wrap .stat-card, .page-wrap .bank-card-new, .page-wrap .feature-strip",
     ));
     if (!targets.length) return;
+    hasRevealedWorkspace.current = true;
 
     targets.forEach((target, index) => {
       target.classList.add("motion-reveal");
@@ -195,7 +192,7 @@ export default function IndianBankify({ page }: { page: ApplicationPage }) {
 
     targets.forEach((target) => observer.observe(target));
     return () => observer.disconnect();
-  }, [page, ready]);
+  }, [ready]);
 
   if (!ready) return <div className="app-shell"><div className="app-loading" role="status" aria-live="polite"><div className="loading-mark">₹</div><span>Loading your finance workspace…</span></div></div>;
   if (workspaceError) return <main className="workspace-error" role="alert"><div className="loading-mark">₹</div><h1>Workspace unavailable</h1><p>{workspaceError}</p><button type="button" className="button button-primary" onClick={() => window.location.reload()}>Retry workspace load</button><form action={logoutAction}><button className="text-button" type="submit">Sign out</button></form></main>;
@@ -593,7 +590,7 @@ export default function IndianBankify({ page }: { page: ApplicationPage }) {
     {mobileOpen && <button type="button" className="scrim" aria-label="Close navigation" onClick={() => setMobileOpen(false)} />}
     <main className="main-area">
       <header className="topbar"><button type="button" className="icon-button mobile-menu" onClick={() => setMobileOpen(true)} aria-label="Open navigation"><Menu size={21} /></button><div className="breadcrumb"><span>Personal space</span><span className="crumb-slash">/</span><strong>{currentNav}</strong></div><div className="top-actions"><span className="demo-pill"><span /> Demo mode</span>{sessionUser ? <form action={logoutAction}><button className="text-button" type="submit">Sign out</button></form> : <button type="button" className="text-button" onClick={() => router.push("/sign-in")}>Sign in</button>}<button type="button" className="icon-button theme-toggle" aria-label="Toggle theme" onClick={() => update({ ...data, theme: data.theme === "light" ? "dark" : "light" })}>{data.theme === "light" ? <Moon size={18} /> : <Sun size={18} />}</button><NotificationCenter notifications={data.notifications} onAction={updateNotification} /><span className="avatar avatar-small">{data.userName.split(/\s+/).map((part) => part[0]).join("").slice(0, 2).toUpperCase()}</span></div></header>
-      <div className="page-scroll"><div className="page-wrap" key={pathname} data-route={pathname}>
+      <div className="page-scroll"><div className="page-wrap" data-route={pathname}>
         <div className="page-heading"><div><div className="eyebrow">{new Intl.DateTimeFormat("en-IN", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" }).format(new Date()).toUpperCase()}</div><h1>{pageTitle}</h1><p>{pageSub}</p></div><button type="button" className="button button-primary" onClick={() => { setModal("bank"); setBankSearch(""); }}><Plus size={17} /> Link a bank</button></div>
 
         {pathname === "/" && <>
