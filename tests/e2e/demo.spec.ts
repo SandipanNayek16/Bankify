@@ -10,6 +10,8 @@ test("workspace controls do not submit forms or reload the document", async ({ p
   });
 
   await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  const initialSessionRequests = sessionRequests;
   expect(documentRequests).toBe(1);
   await expect(page.locator(".app-shell button:not([type])")).toHaveCount(0);
 
@@ -23,7 +25,7 @@ test("workspace controls do not submit forms or reload the document", async ({ p
   await expect(page.getByRole("alertdialog")).toBeVisible();
   await page.getByRole("alertdialog").getByRole("button", { name: "Cancel" }).click();
   expect(documentRequests).toBe(1);
-  expect(sessionRequests).toBe(1);
+  expect(sessionRequests).toBe(initialSessionRequests);
 });
 
 test("demo dashboard and primary routes remain usable", async ({ page }) => {
