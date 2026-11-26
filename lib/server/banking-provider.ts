@@ -18,7 +18,12 @@ export class PostgresMockBankingProvider implements ServerBankingProvider {
     const bank = BANK_DIRECTORY.find((item) => item.id === bankId);
     if (!bank) throw new Error("BANK_NOT_FOUND");
     const account = await prisma.$transaction(async (tx) => {
-      await tx.$queryRaw(Prisma.sql`SELECT pg_advisory_xact_lock(hashtextextended(${userId}, 0))`);
+      await tx.$queryRaw<{ locked: number }[]>(Prisma.sql`
+        WITH acquired AS MATERIALIZED (
+          SELECT pg_advisory_xact_lock(hashtextextended(${userId}, 0))
+        )
+        SELECT 1::int AS locked FROM acquired
+      `);
       return tx.bankAccount.create({ data: { userId, bankId, nickname: `${bank.name} ${accountType}`, accountType, maskedNumber: String(randomInt(1000, 10_000)), balancePaise: BigInt(0), isDemo: true } });
     }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
     return { id: account.id, bankId, bankName: bank.name, accountType, mask: account.maskedNumber, balancePaise: 0, accent: bank.accent, network: "RuPay" as const };
@@ -28,7 +33,12 @@ export class PostgresMockBankingProvider implements ServerBankingProvider {
     const prisma = getPrisma();
     if (!prisma) throw new Error("DATABASE_UNAVAILABLE");
     await prisma.$transaction(async (tx) => {
-      await tx.$queryRaw(Prisma.sql`SELECT pg_advisory_xact_lock(hashtextextended(${userId}, 0))`);
+      await tx.$queryRaw<{ locked: number }[]>(Prisma.sql`
+        WITH acquired AS MATERIALIZED (
+          SELECT pg_advisory_xact_lock(hashtextextended(${userId}, 0))
+        )
+        SELECT 1::int AS locked FROM acquired
+      `);
       const account = await tx.bankAccount.findFirst({ where: { id: accountId, userId }, include: { ledgerEntries: { take: 1 } } });
       if (!account) throw new Error("ACCOUNT_NOT_FOUND");
       if (!account.isDemo) throw new Error("REAL_ACCOUNT_CANNOT_BE_DISCONNECTED");

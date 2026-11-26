@@ -16,7 +16,12 @@ export async function loadUserWorkspace(user: { id: string; email: string; name:
   if (!prisma) throw new Error("DATABASE_UNAVAILABLE");
   const defaults = createDemoState();
   await prisma.$transaction(async (tx) => {
-    await tx.$queryRaw(Prisma.sql`SELECT pg_advisory_xact_lock(hashtextextended(${user.id}, 0))`);
+    await tx.$queryRaw<{ locked: number }[]>(Prisma.sql`
+      WITH acquired AS MATERIALIZED (
+        SELECT pg_advisory_xact_lock(hashtextextended(${user.id}, 0))
+      )
+      SELECT 1::int AS locked FROM acquired
+    `);
     if (options.reset) {
       const realAccounts = await tx.bankAccount.count({ where: { userId: user.id, isDemo: false } });
       if (realAccounts > 0) throw new Error("REAL_RECORDS_PRESENT");

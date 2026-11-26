@@ -8,7 +8,12 @@ export async function contributeToDemoGoal(input: { userId: string; goalId: stri
   const digest = createHash("sha256").update(JSON.stringify(input)).digest("hex");
   const amount = BigInt(input.amountPaise);
   const execute = () => prisma.$transaction(async (tx) => {
-    await tx.$queryRaw(Prisma.sql`SELECT pg_advisory_xact_lock(hashtextextended(${input.userId}, 0))`);
+    await tx.$queryRaw<{ locked: number }[]>(Prisma.sql`
+      WITH acquired AS MATERIALIZED (
+        SELECT pg_advisory_xact_lock(hashtextextended(${input.userId}, 0))
+      )
+      SELECT 1::int AS locked FROM acquired
+    `);
     const existing = await tx.ledgerTransaction.findUnique({ where: { userId_idempotencyKey: { userId: input.userId, idempotencyKey: input.idempotencyKey } }, include: { entries: true } });
     if (existing) {
       const request = await tx.paymentRequest.findUnique({ where: { userId_idempotencyKey: { userId: input.userId, idempotencyKey: input.idempotencyKey } } });

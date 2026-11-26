@@ -23,7 +23,12 @@ export async function initiateDemoPayment(request: LedgerPayment) {
   const digest = createHash("sha256").update(JSON.stringify(request)).digest("hex");
   const amount = BigInt(request.amountPaise);
   const execute = () => prisma.$transaction(async (tx) => {
-    await tx.$queryRaw(Prisma.sql`SELECT pg_advisory_xact_lock(hashtextextended(${request.userId}, 0))`);
+    await tx.$queryRaw<{ locked: number }[]>(Prisma.sql`
+      WITH acquired AS MATERIALIZED (
+        SELECT pg_advisory_xact_lock(hashtextextended(${request.userId}, 0))
+      )
+      SELECT 1::int AS locked FROM acquired
+    `);
     const existing = await tx.ledgerTransaction.findUnique({
       where: { userId_idempotencyKey: { userId: request.userId, idempotencyKey: request.idempotencyKey } },
       include: { entries: true },
