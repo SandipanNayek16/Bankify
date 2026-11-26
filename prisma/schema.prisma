@@ -1,0 +1,184 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model UserProfile {
+  id             String   @id // Appwrite user ID
+  email          String   @unique
+  displayName    String
+  workspaceInitialized Boolean @default(false)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  accounts       BankAccount[]
+  beneficiaries  Beneficiary[]
+  transactions   LedgerTransaction[]
+  budgets        Budget[]
+  savingsGoals   SavingsGoal[]
+  notifications Notification[]
+  recurringPayments RecurringPayment[]
+  consents       ConsentRecord[]
+  auditLogs      AuditLog[]
+}
+
+model Bank {
+  id        String        @id
+  name      String
+  accent    String
+  metadata  Json           @default("{}")
+  accounts  BankAccount[]
+}
+
+model BankAccount {
+  id            String           @id @default(cuid())
+  userId        String
+  bankId        String
+  nickname      String
+  accountType   String
+  maskedNumber  String
+  balancePaise  BigInt           @default(0)
+  currency      String           @default("INR")
+  isDemo        Boolean          @default(false)
+  createdAt     DateTime         @default(now())
+  user          UserProfile      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  bank          Bank             @relation(fields: [bankId], references: [id])
+  ledgerEntries LedgerEntry[]
+  @@index([userId, createdAt])
+  @@index([bankId])
+}
+
+model Beneficiary {
+  id          String      @id @default(cuid())
+  userId      String
+  name        String
+  upiId       String?
+  accountLast4 String?
+  ifsc        String?
+  createdAt   DateTime    @default(now())
+  user        UserProfile @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([userId, name])
+}
+
+model LedgerTransaction {
+  id             String        @id @default(cuid())
+  userId         String
+  reference      String        @unique
+  idempotencyKey String
+  status         String
+  mode           String
+  category       String           @default("Transfer")
+  description    String
+  remarks        String?
+  createdAt      DateTime      @default(now())
+  user           UserProfile   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  entries        LedgerEntry[]
+  @@unique([userId, idempotencyKey])
+  @@index([userId, createdAt])
+  @@index([status, createdAt])
+}
+
+model LedgerEntry {
+  id            String            @id @default(cuid())
+  transactionId String
+  accountId     String?
+  amountPaise   BigInt
+  counterparty  String?
+  createdAt     DateTime          @default(now())
+  transaction   LedgerTransaction @relation(fields: [transactionId], references: [id], onDelete: Cascade)
+  account       BankAccount?      @relation(fields: [accountId], references: [id])
+  @@index([accountId, createdAt])
+}
+
+model PaymentRequest {
+  id              String   @id @default(cuid())
+  userId          String
+  idempotencyKey  String
+  payloadHash     String
+  status          String   @default("RECEIVED")
+  transactionId   String?
+  createdAt       DateTime @default(now())
+  @@unique([userId, idempotencyKey])
+  @@index([userId, createdAt])
+}
+
+model Budget {
+  id          String      @id @default(cuid())
+  userId      String
+  category    String
+  limitPaise  BigInt
+  month       String
+  createdAt   DateTime    @default(now())
+  user        UserProfile @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@unique([userId, category, month])
+}
+
+model SavingsGoal {
+  id            String      @id @default(cuid())
+  userId        String
+  name          String
+  targetPaise   BigInt
+  savedPaise    BigInt      @default(0)
+  targetDate    DateTime?
+  createdAt     DateTime    @default(now())
+  user          UserProfile @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([userId, createdAt])
+}
+
+model RecurringPayment {
+  id           String   @id @default(cuid())
+  userId       String
+  name         String
+  amountPaise  BigInt
+  frequency    String
+  nextDueAt    DateTime
+  active       Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  user         UserProfile @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([userId, nextDueAt])
+}
+
+model Notification {
+  id        String      @id @default(cuid())
+  userId    String
+  title     String
+  body      String
+  readAt    DateTime?
+  createdAt DateTime    @default(now())
+  user      UserProfile @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([userId, createdAt])
+}
+
+model ConsentRecord {
+  id          String      @id @default(cuid())
+  userId      String
+  provider    String
+  scope       String
+  status      String
+  grantedAt   DateTime?
+  expiresAt   DateTime?
+  revokedAt   DateTime?
+  user        UserProfile @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([userId, status])
+}
+
+model AuditLog {
+  id        String      @id @default(cuid())
+  userId    String?
+  action    String
+  resource  String?
+  metadata  Json         @default("{}")
+  createdAt DateTime     @default(now())
+  user      UserProfile? @relation(fields: [userId], references: [id], onDelete: SetNull)
+  @@index([userId, createdAt])
+  @@index([action, createdAt])
+}
+
+model RateLimitBucket {
+  bucket    String   @id
+  count     Int      @default(0)
+  expiresAt DateTime
+  @@index([expiresAt])
+}

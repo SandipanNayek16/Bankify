@@ -1,0 +1,46 @@
+name: Quality checks
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: bankify
+          POSTGRES_PASSWORD: bankify
+          POSTGRES_DB: bankify_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U bankify -d bankify_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      DATABASE_URL: postgresql://bankify:bankify@localhost:5432/bankify_test?schema=public
+      TEST_DATABASE_URL: postgresql://bankify:bankify@localhost:5432/bankify_test?schema=public
+      APP_URL: http://localhost:3000
+      BANKING_PROVIDER: mock
+      PAYMENT_PROVIDER: mock
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run db:migrate
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - run: npm run test:integration
+      - run: npm run test:e2e
+      - run: npm run build
+      - run: npm audit
