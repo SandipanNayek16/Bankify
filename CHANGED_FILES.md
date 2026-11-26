@@ -42,3 +42,5 @@ All paths are relative to the project root. The original `lib/bank-directory.ts`
 - Follow-up in `app/globals.css`: removed full-page/section fades to prevent click and navigation flicker while keeping local interaction and scroll motion.
 
 - Updated `tests/integration/ledger.test.ts` so database integration tests skip cleanly when `TEST_DATABASE_URL` is absent and run normally when configured.
+
+- Updated `components/IndianBankify.tsx`, `components/notifications/NotificationCenter.tsx`, and `components/payments/RecurringPaymentsManager.tsx` with explicit non-submit button types; preserved form submit semantics. Added a browser regression in `tests/e2e/demo.spec.ts`.

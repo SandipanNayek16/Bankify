@@ -119,3 +119,16 @@ A final route, responsive, API, and automation pass after the visual/flicker upd
 | Protected API smoke check | Pass: unauthenticated `/api/workspace` and `/api/reconciliation` return 401. |
 
 Authentication against Appwrite and database-backed ledger behavior remain external-configuration blockers. The active application otherwise passed the local demo, UI, build, and static quality checks performed here.
+
+## Button navigation regression — 27 November 2026
+
+Added explicit `type="button"` to non-submit controls across the application. Kept `type="submit"` on actual form actions, including the beneficiary editor’s save action. This prevents browser-default form submission from turning ordinary UI clicks into document navigation when controls are rendered within forms. Added a Playwright regression that exercises theme toggle, bank-link dialog, client-side navigation, and reset confirmation while asserting that no extra document request occurs.
+
+| Check | Result |
+| --- | --- |
+| `npm run typecheck` | Pass. |
+| `npm run lint` | Pass. |
+| `npm test` | Pass: 20 tests. |
+| Playwright demo suite | Pass: 13/13, including the no-document-refresh regression and beneficiary CRUD. |
+| Production build | Pass in isolated build workspace. |
+| `npm audit` | Pass: 0 vulnerabilities. |

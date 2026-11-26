@@ -1,6 +1,28 @@
 import { expect, test } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 
+test("workspace controls do not submit forms or reload the document", async ({ page }) => {
+  let documentRequests = 0;
+  page.on("request", (request) => {
+    if (request.resourceType() === "document") documentRequests += 1;
+  });
+
+  await page.goto("/");
+  expect(documentRequests).toBe(1);
+  await expect(page.locator(".app-shell button:not([type])")).toHaveCount(0);
+
+  await page.getByRole("button", { name: "Toggle theme" }).click();
+  await page.getByRole("button", { name: "Link a bank" }).click();
+  await page.getByRole("dialog", { name: "Connect a demo bank" }).getByRole("button", { name: "Close" }).click();
+  await page.getByRole("button", { name: "My accounts" }).click();
+  await expect(page).toHaveURL(/\/my-banks$/);
+  await page.getByRole("button", { name: "Settings" }).click();
+  await page.getByRole("button", { name: "Reset workspace" }).click();
+  await expect(page.getByRole("alertdialog")).toBeVisible();
+  await page.getByRole("alertdialog").getByRole("button", { name: "Cancel" }).click();
+  expect(documentRequests).toBe(1);
+});
+
 test("demo dashboard and primary routes remain usable", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
