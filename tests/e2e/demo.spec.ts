@@ -60,6 +60,25 @@ test("transaction receipt action works from the keyboard-accessible table contro
   await expect(page.getByText("This is a simulated receipt. No real money moved.")).toBeVisible();
 });
 
+test("demo QR scan fills payment details but does not submit a payment", async ({ page }) => {
+  await page.goto("/payment-transfer");
+  await page.getByLabel("Payment method").selectOption("QR payment");
+  const payload = `BANKIFY-DEMO-QR:1:${encodeURIComponent(JSON.stringify({ upiId: "shop@demo", recipient: "Demo Shop", amountPaise: 12_500 }))}`;
+  await page.getByLabel("Paste demo QR data").fill(payload);
+  await page.getByRole("button", { name: "Read QR details" }).click();
+  await expect(page.getByLabel("Recipient UPI ID")).toHaveValue("shop@demo");
+  await expect(page.getByLabel("Amount")).toHaveValue("125.00");
+  await expect(page.getByRole("button", { name: "Review & simulate payment" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Demo payment recorded" })).toHaveCount(0);
+});
+
+test("trust center explains the active simulated data boundary", async ({ page }) => {
+  await page.goto("/trust-center");
+  await expect(page.getByRole("heading", { name: "Know what this workspace does" })).toBeVisible();
+  await expect(page.getByText("Demo mode active")).toBeVisible();
+  await expect(page.getByText(/Nothing is sent to UPI, IMPS, NEFT or RTGS networks/)).toBeVisible();
+});
+
 test("unbudgeted spending categories do not display infinite utilization", async ({ page }) => {
   await page.goto("/budgets");
   const investments = page.locator(".budget-item").filter({ hasText: "Investments" });

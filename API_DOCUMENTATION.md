@@ -8,6 +8,7 @@ All persistent APIs use Appwrite sessions and require a verified email. Mutation
 | `GET /api/reconciliation` | Reconcile owned account balances against ledger entry sums | Returns differences in paise only to the verified account owner. |
 | `DELETE /api/auth/session` | Clear session cookie | Same-origin only. The sign-out server action also revokes the Appwrite session. |
 | `GET /api/workspace` | Load/provision persistent workspace | Requires verified email and PostgreSQL. |
+| `GET /api/transactions` | Search and page through owned ledger activity | Supports `page`, `pageSize` (5–50), `search`, `accountId`, `direction`, `status`, `mode`, `dateFrom`, `dateTo`, and `sort` query parameters. Results are private/no-store and ownership-filtered. |
 | `PATCH /api/workspace` | Update profile display name | `{ "displayName": "..." }`. |
 | `POST /api/workspace` | Reset simulated workspace | `{ "action": "reset-demo-workspace" }`; atomic, confirmation is client-side, and non-demo accounts block the reset. |
 | `POST /api/accounts` | Link a synthetic account | `{ "bankId": "sbi", "accountType": "Savings" }`. |

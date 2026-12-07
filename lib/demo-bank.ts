@@ -109,7 +109,7 @@ export function createDemoState(): DemoState {
     { id: "txn-8", accountId: "acct-hdfc", merchant: "Electricity bill", category: "Bills", mode: "Bill pay", amountPaise: -168_500, status: "Successful", createdAt: ago(8, 10), reference: "BNK240008" },
     { id: "txn-9", accountId: "acct-sbi", merchant: "Flipkart", category: "Shopping", mode: "UPI", amountPaise: -1_299_00, status: "Successful", createdAt: ago(10, 15), reference: "BNK240009" },
     { id: "txn-10", accountId: "acct-axis", merchant: "Local market", category: "Groceries", mode: "UPI", amountPaise: -86_000, status: "Successful", createdAt: ago(12, 12), reference: "BNK240010" },
-    { id: "txn-11", accountId: "acct-hdfc", merchant: "SIP investment", category: "Investments", mode: "UPI", amountPaise: -5_000_00, status: "Successful", createdAt: ago(15, 10), reference: "BNK240011" },
+    { id: "txn-11", accountId: "acct-hdfc", merchant: "SIP investment", category: "Investments", mode: "UPI", amountPaise: -5_000_00, status: "Successful", createdAt: ago(0, 10), reference: "BNK240011" },
     { id: "txn-12", accountId: "acct-sbi", merchant: "Zomato", category: "Food & dining", mode: "UPI", amountPaise: -385_00, status: "Successful", createdAt: ago(19, 20), reference: "BNK240012" },
   ];
   return {

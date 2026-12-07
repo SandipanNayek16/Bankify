@@ -7,12 +7,12 @@ Bankify India is a portfolio application for exploring Indian personal-finance w
 - Browser demo mode with isolated per-tab session data and validated local demo saves.
 - Optional Appwrite email/password authentication with email verification.
 - Optional PostgreSQL workspace using Prisma and integer paise.
-- Demo bank linking, UPI/IMPS/NEFT/RTGS/own-account/bill-pay transactions, idempotency, transaction receipts, beneficiary management, monthly budget management, savings-goal management, and recurring bill/subscription reminders.
+- Demo bank linking, UPI/IMPS/NEFT/RTGS/own-account/bill-pay transactions, idempotency, transaction receipts, beneficiary management, monthly budget management, savings-goal management, recurring bill/subscription reminders, and local-only QR payments.
 - Searchable Indian bank directory and locally stored logo assets.
-- Dashboard with local spending insights, account list, transaction search/filters/date range/sorting, calculator tools, light/dark themes, mobile navigation, CSV export, and watermarked PDF statements.
+- Dashboard with local spending insights, account list, transaction search/filters/date range/sorting, signed-in server-side transaction pagination, calculator tools, light/dark themes, mobile navigation, CSV export, watermarked PDF statements, and a trust center.
 - Server-side email-verification checks, origin checks for mutations, body-size limits, shared PostgreSQL rate limits, and simulated-payment audit records.
 
-The V3 work hardens payments, sessions, profile provisioning, demo reset, and ledger consistency. It does **not** complete every feature in the broader V3 brief. Camera QR scanning, server-side transaction pagination, and the full feature-folder extraction remain future work. See [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md).
+The V3 work hardens payments, sessions, profile provisioning, demo reset, and ledger consistency. QR payloads are restricted to Bankify's simulated format; they do not create real UPI payment links. The shared application shell and most route-specific JSX still reside in `components/IndianBankify.tsx`; a complete feature-folder extraction remains future work. See [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md).
 
 ## Stack
 

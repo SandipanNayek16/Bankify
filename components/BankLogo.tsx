@@ -26,7 +26,7 @@ const WHITE_MARK_BANKS = new Set([
   "axis", "canara", "karur-vysya-bank-ltd", "bank-of-maharashtra", "indian-overseas-bank",
   "punjab-and-sind-bank", "uttarakhand-gramin-bank", "suryoday-small-finance-bank-ltd",
   "utkarsh-small-finance-bank-ltd", "bank-of-bahrain-and-kuwait-b-s-c", "emirates-nbd-bank-p-j-s-c",
-  "deutsche-bank-a-g", "first-abu-dhabi-bank-pjsc", "yes", "kookmin-bank", "qatar-national-bank-q-p-s-c", "societe-generale", "industrial-and-commercial-bank-of-china", "keb-hana-bank",
+  "deutsche-bank-a-g", "first-abu-dhabi-bank-pjsc", "kookmin-bank", "qatar-national-bank-q-p-s-c", "societe-generale", "industrial-and-commercial-bank-of-china", "keb-hana-bank",
 ]);
 
 export default function BankLogo({ bankId, bankName, variant = "mark" }: { bankId: string; bankName: string; variant?: "mark" | "card" }) {
@@ -34,6 +34,9 @@ export default function BankLogo({ bankId, bankName, variant = "mark" }: { bankI
   const bank = BANK_DIRECTORY.find((entry) => entry.id === bankId);
   const bankWithCardLogo = bank as (typeof BANK_DIRECTORY)[number] & { logoCardPath?: string } | undefined;
   const logoPath = variant === "card" ? bankWithCardLogo?.logoCardPath ?? bankWithCardLogo?.logoPath : bankWithCardLogo?.logoPath;
+  const isWordmark = WORDMARK_BANKS.has(bankId);
+  const minimumRasterWidth = variant === "card" && isWordmark ? 300 : 96;
+  const minimumRasterHeight = variant === "card" && isWordmark ? 84 : 48;
 
   if (!bank || !logoPath || failedLogoPath === logoPath) {
     const initials = bankName.split(/\s+/).filter(Boolean).slice(0, 2).map((word) => word[0]).join("").toUpperCase();
@@ -52,6 +55,11 @@ export default function BankLogo({ bankId, bankName, variant = "mark" }: { bankI
       data-white-mark={WHITE_MARK_BANKS.has(bankId) ? "true" : undefined}
       data-bank-id={bankId}
       onError={() => setFailedLogoPath(logoPath)}
+      onLoad={(event) => {
+        if (logoPath.toLowerCase().endsWith(".svg")) return;
+        const { naturalWidth, naturalHeight } = event.currentTarget;
+        if (naturalWidth < minimumRasterWidth || naturalHeight < minimumRasterHeight) setFailedLogoPath(logoPath);
+      }}
       unoptimized
     />
   );

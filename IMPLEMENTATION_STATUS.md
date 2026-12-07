@@ -25,6 +25,9 @@
 - Monthly budget create/update/delete works in both browser demo and verified PostgreSQL workspaces, with current-IST-month handling and category case-insensitive updates.
 - Savings goals support multiple goals, create/edit/delete, optional target dates, configurable contributions, and deletion/target safeguards that preserve contributed value.
 - Beneficiaries support create/edit/delete, client and server duplicate checks, and owner-scoped server mutations.
+- Signed-in transaction history now uses an owner-scoped, rate-limited server query with search, account, direction, status, method, IST date range, and page filters; guest mode has local pagination.
+- Demo QR codes are generated with an app-specific payload, decoded through camera, image upload, or manual paste, and explicitly reject standard external UPI QR payloads. A scan only fills payment details; the user must review and confirm through the existing simulated payment flow.
+- Added a trust center showing the active demo/session mode, storage boundary, synthetic account count, and payment/data safeguards.
 - Transaction history supports account, cash-flow, method, status, date-range, search, and sort filters.
 - PDF statements download in demo and authenticated views with period, account opening/closing balance summaries, transaction details, and DEMO / SIMULATED watermark.
 - Dashboard shows deterministic local largest-category and month-over-month spending insights; no financial data is sent to an AI service.
@@ -38,12 +41,12 @@
 
 ## Still incomplete from the V3 request
 
-- Each root route now renders the shared client shell with an explicit page type. The shared shell and most page-specific JSX still live in `components/IndianBankify.tsx`; full feature-folder extraction remains incomplete.
+- Navigation currently keeps the workspace shell mounted and selects route content from `usePathname()` in `components/IndianBankify.tsx`. The route page files remain empty markers; moving each screen into route-level components is still incomplete.
 - Beneficiary bank-account/IFSC details, favorites, and dedicated directory/search management are not implemented; current CRUD handles UPI beneficiaries.
-- QR generation, image upload, permission-driven camera scanning, and QR-specific confirmation are not done.
+- The QR scanner uses browser camera permissions and image upload; browser support and physical-device camera behavior still need a manual device check. QR payloads are not UPI interoperable by design.
 - Budget history across prior months and savings-goal withdrawal/contribution history are not implemented.
 - Reminder delivery outside the app, budget warning generation, failure/reversal notifications, and automatic schedule advancement after a payment are not implemented.
-- Transaction search/filter/sort and watermarked PDF statement export are implemented against the loaded workspace; server-side pagination, transaction-detail editing, and PDF receipt downloads are not done.
+- Transaction search/filter/sort, signed-in server pagination, and watermarked PDF statement export are implemented; transaction-detail editing and PDF receipt downloads are not done.
 - Dashboard insights are deterministic and based on loaded transactions; full historical trends and bank-wise analytics are not done.
 - Calculators do not yet include compound-interest and loan schedules/robust overflow UX.
 - AI-powered insights are not implemented; deterministic local insights are the only insight mode and send no data externally.
